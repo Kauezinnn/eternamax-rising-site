@@ -1,41 +1,76 @@
-// Categoria selecionada no momento (Padrão: todas)
 let categoriaAtual = 'todas';
 
+function abrirAba(aba) {
+    const viewComandos = document.getElementById('view-comandos');
+    const viewChangelog = document.getElementById('view-changelog');
+    const btnComandos = document.getElementById('btn-comandos');
+    const btnChangelog = document.getElementById('btn-changelog');
+
+    if (aba === 'changelog') {
+        viewComandos.classList.remove('active');
+        viewChangelog.classList.add('active');
+        btnComandos.classList.remove('active');
+        btnChangelog.classList.add('active');
+    } else {
+        viewChangelog.classList.remove('active');
+        viewComandos.classList.add('active');
+        btnChangelog.classList.remove('active');
+        btnComandos.classList.add('active');
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function selecionarCategoria(categoria, elementoBotao) {
-    // Atualiza a categoria atual
     categoriaAtual = categoria;
 
-    // Atualiza a classe 'active' nos botões para destacar o selecionado
-    let botoes = document.querySelectorAll('.cat-btn');
+    const botoes = document.querySelectorAll('.cat-btn');
     botoes.forEach(btn => btn.classList.remove('active'));
     elementoBotao.classList.add('active');
 
-    // Refiltra os comandos visíveis
     filtrarComandos();
 }
 
 function filtrarComandos() {
-    let inputBusca = document.getElementById('searchInput').value.toLowerCase();
-    let cards = document.getElementsByClassName('command-card');
+    const inputBusca = document.getElementById('searchInput').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.command-card');
+    const emptyState = document.getElementById('emptyState');
+    const visibleCountEl = document.getElementById('visibleCommandsCount');
 
-    for (let i = 0; i < cards.length; i++) {
-        let card = cards[i];
-        let categoriaCard = card.getAttribute('data-category');
-        
-        let nomeComando = card.querySelector('.cmd-name').innerText.toLowerCase();
-        let descricao = card.querySelector('.cmd-desc').innerText.toLowerCase();
+    let visiveis = 0;
 
-        // Verifica se o comando pertence à categoria selecionada (ou se "todas" está ativo)
-        let pertenceCategoria = (categoriaAtual === 'todas' || categoriaCard === categoriaAtual);
-        
-        // Verifica se atende ao texto da pesquisa
-        let atendeBusca = nomeComando.includes(inputBusca) || descricao.includes(inputBusca);
+    cards.forEach(card => {
+        const categoriaCard = card.getAttribute('data-category');
+        const nomeComando = card.querySelector('.cmd-name').innerText.toLowerCase();
+        const descricao = card.querySelector('.cmd-desc').innerText.toLowerCase();
 
-        // Se passar pelos dois filtros, exibe o comando; caso contrário, esconde
+        const pertenceCategoria = (categoriaAtual === 'todas' || categoriaCard === categoriaAtual);
+        const atendeBusca = (nomeComando.includes(inputBusca) || descricao.includes(inputBusca));
+
         if (pertenceCategoria && atendeBusca) {
-            card.style.display = "";
+            card.style.display = '';
+            visiveis++;
         } else {
-            card.style.display = "none";
+            card.style.display = 'none';
         }
+    });
+
+    if (emptyState) {
+        emptyState.style.display = visiveis === 0 ? 'block' : 'none';
+    }
+
+    if (visibleCountEl) {
+        visibleCountEl.innerText = visiveis === 1
+            ? 'Exibindo 1 comando'
+            : `Exibindo ${visiveis} comandos`;
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const totalCards = document.querySelectorAll('.command-card').length;
+    const totalEl = document.getElementById('totalCommandsCount');
+    if (totalEl) {
+        totalEl.innerText = totalCards;
+    }
+    filtrarComandos();
+});
